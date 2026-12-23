@@ -1,0 +1,8 @@
+.env.local
+target/
+*.log
+build.log
+src/main/resources/application-dev.properties
+
+.idea/
+*.iml
