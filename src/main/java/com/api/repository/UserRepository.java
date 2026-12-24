@@ -17,19 +17,17 @@ public class UserRepository {
         this.namedJdbc = namedJdbc;
     }
 
-    private static final RowMapper<User> MAPPER = (rs, i) -> {
-        User u = new User();
-        u.setId(rs.getLong("id"));
-        u.setFullName(rs.getString("full_name"));
-        u.setEmail(rs.getString("email"));
-        u.setPhone(rs.getString("phone"));
-        u.setPasswordHash(rs.getString("password_hash"));
-        u.setEmailVerified(rs.getBoolean("email_verified"));
-        u.setCreatedAt(rs.getTimestamp("created_at").toInstant());
-        u.setUpdatedAt(rs.getTimestamp("updated_at").toInstant());
-        u.setDeleted(rs.getBoolean("deleted"));
-        return u;
-    };
+    private static final RowMapper<User> MAPPER = (rs, i) -> User.builder()
+            .id(rs.getLong("id"))
+            .fullName(rs.getString("full_name"))
+            .email(rs.getString("email"))
+            .phone(rs.getString("phone"))
+            .passwordHash(rs.getString("password_hash"))
+            .emailVerified(rs.getBoolean("email_verified"))
+            .createdAt(rs.getTimestamp("created_at").toInstant())
+            .updatedAt(rs.getTimestamp("updated_at").toInstant())
+            .deleted(rs.getBoolean("deleted"))
+            .build();
 
     public Optional<User> findByEmail(String email) {
         List<User> r = namedJdbc.query("SELECT * FROM fn_user_find_by_email(:email)",

@@ -17,3 +17,4 @@
 15. Mỗi service có ít nhất một unit test.
 16. File `.properties`/`.sql` có tiếng Việt phải lưu UTF-8; sửa bằng IDE, không dùng PowerShell `Set-Content`.
 17. Mọi `interface` và hàm `public` ở Controller/Service đều có Javadoc ngắn gọn mô tả rõ mục đích.
+18. Entity dùng `@Getter` + `@SuperBuilder` (Lombok) với field `final`, không mở `@Setter` công khai tràn lan.
