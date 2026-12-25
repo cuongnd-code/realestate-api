@@ -49,9 +49,8 @@ public class AuthServiceImpl implements AuthService {
         if (!passwordEncoder.matches(req.password(), u.getPasswordHash()))
             throw new BusinessException(ErrorCode.BAD_CREDENTIALS);
 
-        // Chỉ kiểm tra xác thực SAU khi mật khẩu đúng, tránh lộ thông tin tài khoản.
+        // Chỉ kiểm tra xác thực SAU khi mật khẩu đúng; chỉ báo lỗi, không tự gửi OTP.
         if (!u.isEmailVerified()) {
-            issueOtp(u.getEmail()); // lưu OTP mới lên Redis + gửi mail
             throw new BusinessException(ErrorCode.ACCOUNT_NOT_VERIFIED);
         }
         return buildToken(u, req.rememberMe());
