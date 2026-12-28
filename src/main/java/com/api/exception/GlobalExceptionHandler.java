@@ -20,19 +20,28 @@ public class GlobalExceptionHandler {
     public GlobalExceptionHandler(Messages messages) { this.messages = messages; }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiResponse<Void>> validation(MethodArgumentNotValidException e) {
-        Map<String, String> errors = new LinkedHashMap<>();
-        e.getBindingResult().getFieldErrors().forEach(f -> errors.put(f.getField(), f.getDefaultMessage()));
-        ErrorCode c = ErrorCode.VALIDATION_FAILED;
-        return ResponseEntity.status(c.getStatus())
-                .body(ApiResponse.error(c.getStatus().value(), c.name(), messages.get(c.getMessageKey()), errors));
+    public ResponseEntity<ApiResponse<Void>> handleValidationException(MethodArgumentNotValidException validationException) {
+        Map<String, String> fieldValidationErrors = new LinkedHashMap<>();
+        validationException.getBindingResult().getFieldErrors()
+                .forEach(fieldError -> fieldValidationErrors.put(fieldError.getField(), fieldError.getDefaultMessage()));
+        ErrorCode validationErrorCode = ErrorCode.VALIDATION_FAILED;
+        return ResponseEntity.status(validationErrorCode.getStatus())
+                .body(ApiResponse.error(
+                        validationErrorCode.getStatus().value(),
+                        validationErrorCode.name(),
+                        messages.get(validationErrorCode.getMessageKey()),
+                        fieldValidationErrors));
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ApiResponse<Void>> other(Exception e) {
-        log.error("Unhandled exception", e);
-        ErrorCode c = ErrorCode.INTERNAL_ERROR;
-        return ResponseEntity.status(c.getStatus())
-                .body(ApiResponse.error(c.getStatus().value(), c.name(), messages.get(c.getMessageKey()), null));
+    public ResponseEntity<ApiResponse<Void>> handleUnexpectedException(Exception unexpectedException) {
+        log.error("Unhandled exception", unexpectedException);
+        ErrorCode internalErrorCode = ErrorCode.INTERNAL_ERROR;
+        return ResponseEntity.status(internalErrorCode.getStatus())
+                .body(ApiResponse.error(
+                        internalErrorCode.getStatus().value(),
+                        internalErrorCode.name(),
+                        messages.get(internalErrorCode.getMessageKey()),
+                        null));
     }
 }

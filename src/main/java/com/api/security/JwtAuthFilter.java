@@ -21,19 +21,20 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     public JwtAuthFilter(JwtService jwtService) { this.jwtService = jwtService; }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
-            throws ServletException, IOException {
-        String header = req.getHeader(HttpHeaders.AUTHORIZATION);
-        if (header != null && header.startsWith(SecurityConstants.BEARER_PREFIX)) {
+    protected void doFilterInternal(HttpServletRequest httpRequest, HttpServletResponse httpResponse,
+                                    FilterChain filterChain) throws ServletException, IOException {
+        String authorizationHeader = httpRequest.getHeader(HttpHeaders.AUTHORIZATION);
+        if (authorizationHeader != null && authorizationHeader.startsWith(SecurityConstants.BEARER_PREFIX)) {
             try {
-                Long userId = jwtService.parseUserId(header.substring(SecurityConstants.BEARER_PREFIX.length()));
-                var auth = new UsernamePasswordAuthenticationToken(
-                        userId, null, List.of(new SimpleGrantedAuthority(SecurityConstants.DEFAULT_ROLE)));
-                SecurityContextHolder.getContext().setAuthentication(auth);
+                Long authenticatedUserId = jwtService.parseUserId(
+                        authorizationHeader.substring(SecurityConstants.BEARER_PREFIX.length()));
+                var authenticationToken = new UsernamePasswordAuthenticationToken(
+                        authenticatedUserId, null, List.of(new SimpleGrantedAuthority(SecurityConstants.DEFAULT_ROLE)));
+                SecurityContextHolder.getContext().setAuthentication(authenticationToken);
             } catch (Exception ignored) {
                 // Token sai/hết hạn: không đặt authentication, request sẽ bị trả 401.
             }
         }
-        chain.doFilter(req, res);
+        filterChain.doFilter(httpRequest, httpResponse);
     }
 }

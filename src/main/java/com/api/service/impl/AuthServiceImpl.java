@@ -31,26 +31,27 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional(readOnly = true)
-    public ServiceResult<AuthResponse> login(LoginRequest req) {
-        Optional<User> opt = findByIdentifier(req.identifier().trim());
-        if (opt.isEmpty() || !passwordEncoder.matches(req.password(), opt.get().getPasswordHash())) {
+    public ServiceResult<AuthResponse> login(LoginRequest loginRequest) {
+        Optional<User> existingUserOpt = findUserByLoginIdentifier(loginRequest.identifier().trim());
+        if (existingUserOpt.isEmpty()
+                || !passwordEncoder.matches(loginRequest.password(), existingUserOpt.get().getPasswordHash())) {
             return ServiceResult.fail(ErrorCode.BAD_CREDENTIALS);
         }
-        User u = opt.get();
+        User authenticatedUser = existingUserOpt.get();
         // Chỉ kiểm tra xác thực SAU khi mật khẩu đúng; trả kèm email để FE chuyển sang màn hình lấy lại OTP.
-        if (!u.isEmailVerified()) {
-            return ServiceResult.fail(ErrorCode.ACCOUNT_NOT_VERIFIED, Map.of("email", u.getEmail()));
+        if (!authenticatedUser.isEmailVerified()) {
+            return ServiceResult.fail(ErrorCode.ACCOUNT_NOT_VERIFIED, Map.of("email", authenticatedUser.getEmail()));
         }
-        AuthResponse token = new AuthResponse(
-                jwtService.generate(u.getId(), req.rememberMe()),
+        AuthResponse authTokenResponse = new AuthResponse(
+                jwtService.generate(authenticatedUser.getId(), loginRequest.rememberMe()),
                 SecurityConstants.TOKEN_TYPE,
-                jwtService.ttl(req.rememberMe()).toSeconds());
-        return ServiceResult.ok(token);
+                jwtService.ttl(loginRequest.rememberMe()).toSeconds());
+        return ServiceResult.ok(authTokenResponse);
     }
 
-    private Optional<User> findByIdentifier(String id) {
-        return id.contains("@")
-                ? userRepository.findByEmail(id.toLowerCase())
-                : userRepository.findByPhone(id);
+    private Optional<User> findUserByLoginIdentifier(String loginIdentifier) {
+        return loginIdentifier.contains("@")
+                ? userRepository.findByEmail(loginIdentifier.toLowerCase())
+                : userRepository.findByPhone(loginIdentifier);
     }
 }

@@ -15,14 +15,14 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(RequestLoggingFilter.class);
 
     @Override
-    protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
-            throws ServletException, IOException {
-        long start = System.currentTimeMillis();
+    protected void doFilterInternal(HttpServletRequest httpRequest, HttpServletResponse httpResponse,
+                                    FilterChain filterChain) throws ServletException, IOException {
+        long requestStartTimeMs = System.currentTimeMillis();
         try {
-            chain.doFilter(req, res);
+            filterChain.doFilter(httpRequest, httpResponse);
         } finally {
-            log.info("{} {} -> {} ({} ms)", req.getMethod(), req.getRequestURI(),
-                    res.getStatus(), System.currentTimeMillis() - start);
+            log.info("{} {} -> {} ({} ms)", httpRequest.getMethod(), httpRequest.getRequestURI(),
+                    httpResponse.getStatus(), System.currentTimeMillis() - requestStartTimeMs);
         }
     }
 }

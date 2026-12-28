@@ -30,7 +30,7 @@ public class AuthController {
     /**
      * Đăng nhập bằng email hoặc số điện thoại.
      *
-     * @param req body gồm {@code identifier}, {@code password}, {@code rememberMe}
+     * @param loginRequest dữ liệu đăng nhập từ client gồm {@code identifier}, {@code password}, {@code rememberMe}
      * @return {@link ResponseEntity} với status {@code 200} (thành công), {@code 401} (sai tài khoản/mật khẩu),
      *         hoặc {@code 403} (chưa xác thực OTP qua email, kèm {@code email} trong {@code errors})
      */
@@ -41,15 +41,17 @@ public class AuthController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Tài khoản chưa xác thực OTP qua email")
     })
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest req) {
-        ServiceResult<AuthResponse> result = authService.login(req);
-        if (result.isSuccess()) {
-            return ResponseEntity.ok(ApiResponse.ok(result.data(), messages.get("success.login")));
+    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest loginRequest) {
+        ServiceResult<AuthResponse> loginResult = authService.login(loginRequest);
+        if (loginResult.isSuccess()) {
+            return ResponseEntity.ok(ApiResponse.ok(loginResult.data(), messages.get("success.login")));
         }
-        ErrorCode err = result.errorCode();
-        return ResponseEntity.status(err.getStatus())
+        ErrorCode loginErrorCode = loginResult.errorCode();
+        return ResponseEntity.status(loginErrorCode.getStatus())
                 .body(ApiResponse.error(
-                        err.getStatus().value(), err.name(),
-                        messages.get(err.getMessageKey()), result.errorDetails()));
+                        loginErrorCode.getStatus().value(),
+                        loginErrorCode.name(),
+                        messages.get(loginErrorCode.getMessageKey()),
+                        loginResult.errorDetails()));
     }
 }

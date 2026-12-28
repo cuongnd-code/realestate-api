@@ -15,22 +15,29 @@ public class ApiResponse<T> {
     private Instant timestamp = Instant.now();
 
     public static <T> ApiResponse<T> ok(T data, String message) {
-        ApiResponse<T> r = new ApiResponse<>();
-        r.success = true; r.status = HttpStatus.OK.value(); r.message = message; r.data = data;
-        return r;
+        ApiResponse<T> apiResponse = new ApiResponse<>();
+        apiResponse.success = true;
+        apiResponse.status = HttpStatus.OK.value();
+        apiResponse.message = message;
+        apiResponse.data = data;
+        return apiResponse;
     }
 
     public static <T> ApiResponse<T> created(T data, String message) {
-        ApiResponse<T> r = ok(data, message);
-        r.status = HttpStatus.CREATED.value();
-        return r;
+        ApiResponse<T> apiResponse = ok(data, message);
+        apiResponse.status = HttpStatus.CREATED.value();
+        return apiResponse;
     }
 
     /** code = mã lỗi ổn định cho frontend (vd BAD_CREDENTIALS), message = văn bản đã dịch. */
     public static <T> ApiResponse<T> error(int status, String code, String message, Object errors) {
-        ApiResponse<T> r = new ApiResponse<>();
-        r.success = false; r.status = status; r.code = code; r.message = message; r.errors = errors;
-        return r;
+        ApiResponse<T> apiResponse = new ApiResponse<>();
+        apiResponse.success = false;
+        apiResponse.status = status;
+        apiResponse.code = code;
+        apiResponse.message = message;
+        apiResponse.errors = errors;
+        return apiResponse;
     }
 
     public boolean isSuccess() { return success; }

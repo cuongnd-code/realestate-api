@@ -26,35 +26,36 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwtFilter, Messages messages) throws Exception {
-        ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule())
+    public SecurityFilterChain filterChain(HttpSecurity httpSecurity, JwtAuthFilter jwtAuthFilter, Messages messages)
+            throws Exception {
+        ObjectMapper jsonMapper = new ObjectMapper().registerModule(new JavaTimeModule())
                 .disable(com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-        return http
-                .csrf(c -> c.disable()) // API stateless dùng Bearer token
-                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(a -> a
+        return httpSecurity
+                .csrf(csrfConfig -> csrfConfig.disable()) // API stateless dùng Bearer token
+                .sessionManagement(sessionConfig -> sessionConfig.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(authConfig -> authConfig
                         .requestMatchers("/api/auth/**", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated())
-                .exceptionHandling(e -> e
-                        .authenticationEntryPoint((req, res, ex) -> {
-                            int status = HttpStatus.UNAUTHORIZED.value();
-                            res.setStatus(status);
-                            res.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                            res.setCharacterEncoding(StandardCharsets.UTF_8.name());
-                            mapper.writeValue(res.getWriter(), ApiResponse.error(
-                                    status, ErrorCode.UNAUTHENTICATED.name(),
+                .exceptionHandling(exceptionConfig -> exceptionConfig
+                        .authenticationEntryPoint((httpRequest, httpResponse, authException) -> {
+                            int unauthorizedStatus = HttpStatus.UNAUTHORIZED.value();
+                            httpResponse.setStatus(unauthorizedStatus);
+                            httpResponse.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                            httpResponse.setCharacterEncoding(StandardCharsets.UTF_8.name());
+                            jsonMapper.writeValue(httpResponse.getWriter(), ApiResponse.error(
+                                    unauthorizedStatus, ErrorCode.UNAUTHENTICATED.name(),
                                     messages.get(ErrorCode.UNAUTHENTICATED.getMessageKey()), null));
                         })
-                        .accessDeniedHandler((req, res, ex) -> {
-                            int status = HttpStatus.FORBIDDEN.value();
-                            res.setStatus(status);
-                            res.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                            res.setCharacterEncoding(StandardCharsets.UTF_8.name());
-                            mapper.writeValue(res.getWriter(), ApiResponse.error(
-                                    status, ErrorCode.FORBIDDEN.name(),
+                        .accessDeniedHandler((httpRequest, httpResponse, accessDeniedException) -> {
+                            int forbiddenStatus = HttpStatus.FORBIDDEN.value();
+                            httpResponse.setStatus(forbiddenStatus);
+                            httpResponse.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                            httpResponse.setCharacterEncoding(StandardCharsets.UTF_8.name());
+                            jsonMapper.writeValue(httpResponse.getWriter(), ApiResponse.error(
+                                    forbiddenStatus, ErrorCode.FORBIDDEN.name(),
                                     messages.get(ErrorCode.FORBIDDEN.getMessageKey()), null));
                         }))
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 }
