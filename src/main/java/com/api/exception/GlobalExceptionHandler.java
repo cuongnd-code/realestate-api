@@ -6,9 +6,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /** Chỉ xử lý lỗi validate đầu vào (@Valid) và các ngoại lệ hệ thống bất thường (500). */
@@ -20,6 +22,7 @@ public class GlobalExceptionHandler {
     public GlobalExceptionHandler(Messages messages) { this.messages = messages; }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ResponseEntity<BaseResponse<Void>> handleValidationException(MethodArgumentNotValidException validationException) {
         Map<String, String> fieldValidationErrors = new LinkedHashMap<>();
         validationException.getBindingResult().getFieldErrors()
@@ -33,6 +36,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ResponseEntity<BaseResponse<Void>> handleUnexpectedException(Exception unexpectedException) {
         log.error("Unhandled exception", unexpectedException);
         ErrorCode internalErrorCode = ErrorCode.INTERNAL_ERROR;
