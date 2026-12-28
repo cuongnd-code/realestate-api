@@ -2,13 +2,13 @@ package com.api.controller;
 
 import com.api.config.Messages;
 import com.api.dto.request.LoginRequest;
-import com.api.dto.response.ApiResponse;
 import com.api.dto.response.AuthResponse;
+import com.api.dto.response.BaseResponse;
 import com.api.dto.response.ServiceResult;
 import com.api.exception.ErrorCode;
 import com.api.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -35,20 +35,18 @@ public class AuthController {
      *         hoặc {@code 403} (chưa xác thực OTP qua email, kèm {@code email} trong {@code errors})
      */
     @Operation(summary = "Đăng nhập", description = "Đăng nhập bằng Email/SĐT và mật khẩu. Nếu tài khoản chưa xác thực email sẽ trả 403 ACCOUNT_NOT_VERIFIED kèm email.")
-    @ApiResponses({
-        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Đăng nhập thành công"),
-        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Sai tài khoản hoặc mật khẩu"),
-        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Tài khoản chưa xác thực OTP qua email")
-    })
+    @ApiResponse(responseCode = "200", description = "Đăng nhập thành công")
+    @ApiResponse(responseCode = "401", description = "Sai tài khoản hoặc mật khẩu")
+    @ApiResponse(responseCode = "403", description = "Tài khoản chưa xác thực OTP qua email")
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest loginRequest) {
+    public ResponseEntity<BaseResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest loginRequest) {
         ServiceResult<AuthResponse> loginResult = authService.login(loginRequest);
         if (loginResult.isSuccess()) {
-            return ResponseEntity.ok(ApiResponse.ok(loginResult.data(), messages.get("success.login")));
+            return ResponseEntity.ok(BaseResponse.ok(loginResult.data(), messages.get("success.login")));
         }
         ErrorCode loginErrorCode = loginResult.errorCode();
         return ResponseEntity.status(loginErrorCode.getStatus())
-                .body(ApiResponse.error(
+                .body(BaseResponse.error(
                         loginErrorCode.name(),
                         messages.get(loginErrorCode.getMessageKey()),
                         loginResult.errorDetails()));

@@ -1,6 +1,6 @@
 package com.api.config;
 
-import com.api.dto.response.ApiResponse;
+import com.api.dto.response.BaseResponse;
 import com.api.exception.ErrorCode;
 import com.api.security.JwtAuthFilter;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -42,7 +42,7 @@ public class SecurityConfig {
                             httpResponse.setStatus(unauthorizedStatus);
                             httpResponse.setContentType(MediaType.APPLICATION_JSON_VALUE);
                             httpResponse.setCharacterEncoding(StandardCharsets.UTF_8.name());
-                            jsonMapper.writeValue(httpResponse.getWriter(), ApiResponse.error(
+                            jsonMapper.writeValue(httpResponse.getWriter(), BaseResponse.error(
                                     ErrorCode.UNAUTHENTICATED.name(),
                                     messages.get(ErrorCode.UNAUTHENTICATED.getMessageKey()), null));
                         })
@@ -51,7 +51,7 @@ public class SecurityConfig {
                             httpResponse.setStatus(forbiddenStatus);
                             httpResponse.setContentType(MediaType.APPLICATION_JSON_VALUE);
                             httpResponse.setCharacterEncoding(StandardCharsets.UTF_8.name());
-                            jsonMapper.writeValue(httpResponse.getWriter(), ApiResponse.error(
+                            jsonMapper.writeValue(httpResponse.getWriter(), BaseResponse.error(
                                     ErrorCode.FORBIDDEN.name(),
                                     messages.get(ErrorCode.FORBIDDEN.getMessageKey()), null));
                         }))

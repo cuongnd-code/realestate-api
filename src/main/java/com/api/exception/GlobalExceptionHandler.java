@@ -1,7 +1,7 @@
 package com.api.exception;
 
 import com.api.config.Messages;
-import com.api.dto.response.ApiResponse;
+import com.api.dto.response.BaseResponse;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -20,24 +20,24 @@ public class GlobalExceptionHandler {
     public GlobalExceptionHandler(Messages messages) { this.messages = messages; }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiResponse<Void>> handleValidationException(MethodArgumentNotValidException validationException) {
+    public ResponseEntity<BaseResponse<Void>> handleValidationException(MethodArgumentNotValidException validationException) {
         Map<String, String> fieldValidationErrors = new LinkedHashMap<>();
         validationException.getBindingResult().getFieldErrors()
                 .forEach(fieldError -> fieldValidationErrors.put(fieldError.getField(), fieldError.getDefaultMessage()));
         ErrorCode validationErrorCode = ErrorCode.VALIDATION_FAILED;
         return ResponseEntity.status(validationErrorCode.getStatus())
-                .body(ApiResponse.error(
+                .body(BaseResponse.error(
                         validationErrorCode.name(),
                         messages.get(validationErrorCode.getMessageKey()),
                         fieldValidationErrors));
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ApiResponse<Void>> handleUnexpectedException(Exception unexpectedException) {
+    public ResponseEntity<BaseResponse<Void>> handleUnexpectedException(Exception unexpectedException) {
         log.error("Unhandled exception", unexpectedException);
         ErrorCode internalErrorCode = ErrorCode.INTERNAL_ERROR;
         return ResponseEntity.status(internalErrorCode.getStatus())
-                .body(ApiResponse.error(
+                .body(BaseResponse.error(
                         internalErrorCode.name(),
                         messages.get(internalErrorCode.getMessageKey()),
                         null));
