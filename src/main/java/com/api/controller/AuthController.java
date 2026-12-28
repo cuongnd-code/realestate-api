@@ -36,6 +36,7 @@ public class AuthController {
      */
     @Operation(summary = "Đăng nhập", description = "Đăng nhập bằng Email/SĐT và mật khẩu. Nếu tài khoản chưa xác thực email sẽ trả 403 ACCOUNT_NOT_VERIFIED kèm email.")
     @ApiResponse(responseCode = "200", description = "Đăng nhập thành công")
+    @ApiResponse(responseCode = "400", description = "Dữ liệu đầu vào không hợp lệ")
     @ApiResponse(responseCode = "401", description = "Sai tài khoản hoặc mật khẩu")
     @ApiResponse(responseCode = "403", description = "Tài khoản chưa xác thực OTP qua email")
     @PostMapping("/login")
