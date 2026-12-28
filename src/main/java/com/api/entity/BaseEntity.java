@@ -9,11 +9,9 @@ import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.experimental.SuperBuilder;
 
-/** Lớp cha chứa các cột chung (khởi tạo qua Builder, không mở setter công khai). */
+/** Lớp cha chứa các cột chung (chỉ đọc qua getter; id và audit do DB quản lý, không cho gán từ code). */
 @Getter
-@SuperBuilder
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @MappedSuperclass
 public abstract class BaseEntity {

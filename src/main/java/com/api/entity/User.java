@@ -10,11 +10,9 @@ import jakarta.validation.constraints.Size;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.experimental.SuperBuilder;
 
-/** Thực thể người dùng (chỉ đọc qua getter, khởi tạo qua Builder, có ràng buộc validate). */
+/** Thực thể người dùng (chỉ đọc qua getter, không mở setter công khai). */
 @Getter
-@SuperBuilder
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 @Table(name = "users")
