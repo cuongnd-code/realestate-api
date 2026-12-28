@@ -8,17 +8,21 @@ import com.api.exception.ErrorCode;
  *
  * @param <T> kiểu dữ liệu khi thành công
  */
-public record ServiceResult<T>(T data, ErrorCode errorCode) {
+public record ServiceResult<T>(T data, ErrorCode errorCode, Object errorDetails) {
 
     public boolean isSuccess() {
         return errorCode == null;
     }
 
     public static <T> ServiceResult<T> ok(T data) {
-        return new ServiceResult<>(data, null);
+        return new ServiceResult<>(data, null, null);
     }
 
     public static <T> ServiceResult<T> fail(ErrorCode errorCode) {
-        return new ServiceResult<>(null, errorCode);
+        return new ServiceResult<>(null, errorCode, null);
+    }
+
+    public static <T> ServiceResult<T> fail(ErrorCode errorCode, Object errorDetails) {
+        return new ServiceResult<>(null, errorCode, errorDetails);
     }
 }

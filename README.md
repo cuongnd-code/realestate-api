@@ -1,18 +1,19 @@
 # realestate-api
 
-Backend API chức năng **Đăng nhập & Xác thực OTP** (Spring Boot 3.3.5, Java 17, PostgreSQL 17, Redis 7).
+Backend API chức năng **Đăng nhập** (Spring Boot 3.3.5, Java 17, PostgreSQL 17, Swagger/OpenAPI).
 
 ## 1. Chạy dự án (Local)
 
 ```powershell
-# 1. Khởi động PostgreSQL (cổng 5433) + Redis (cổng 6379)
+# 1. Khởi động PostgreSQL (cổng 5433)
 docker compose up -d
 
-# 2. Chạy ứng dụng (profile dev mặc định đọc từ application-dev.properties)
+# 2. Chạy ứng dụng
 mvn spring-boot:run
 ```
 
 - **Base URL:** `http://localhost:8080`
+- **Swagger UI:** `http://localhost:8080/swagger-ui.html`
 - **Đa ngôn ngữ (i18n):** mặc định tiếng Việt; gửi header `Accept-Language: en` để nhận thông báo tiếng Anh.
 - **Tài khoản test mẫu** (mật khẩu chung: `123456`):
   - Đã xác thực: `admin@realestate.com` / `0900000000`
@@ -20,10 +21,9 @@ mvn spring-boot:run
 
 ---
 
-## 2. Danh sách API để test (`/api/auth`)
+## 2. API Đăng nhập
 
-### 1. Đăng nhập (Email hoặc SĐT)
-- **Endpoint:** `POST /api/auth/login`
+### `POST /api/auth/login`
 - **Header:** `Content-Type: application/json`
 - **Body:**
 ```json
@@ -33,29 +33,7 @@ mvn spring-boot:run
   "rememberMe": true
 }
 ```
-- **Ghi chú:**
-  - `identifier`: nhập email hoặc số điện thoại (`0900000000`).
-  - `rememberMe`: `true` → JWT sống 30 ngày; `false` → JWT sống 1 giờ.
-  - Nếu tài khoản chưa xác thực email → trả `403` (`code: "ACCOUNT_NOT_VERIFIED"`), đồng thời tự sinh OTP 6 số (lưu Redis TTL 5 phút) và gửi qua email.
-
-### 2. Xác thực OTP
-- **Endpoint:** `POST /api/auth/verify-otp`
-- **Header:** `Content-Type: application/json`
-- **Body:**
-```json
-{
-  "email": "admin2@realestate.com",
-  "otp": "123456"
-}
-```
-- **Kết quả:** `200 OK`, trả về `accessToken` (JWT) và kích hoạt tài khoản (`email_verified = true`).
-
-### 3. Gửi lại OTP
-- **Endpoint:** `POST /api/auth/resend-otp`
-- **Header:** `Content-Type: application/json`
-- **Body:**
-```json
-{
-  "email": "admin2@realestate.com"
-}
-```
+- **Các trạng thái trả về:**
+  - `200 OK`: đăng nhập thành công, trả về JWT (`rememberMe = true` sống 30 ngày, `false` sống 1 giờ).
+  - `401 Unauthorized` (`BAD_CREDENTIALS`): sai tài khoản hoặc mật khẩu.
+  - `403 Forbidden` (`ACCOUNT_NOT_VERIFIED`): tài khoản chưa xác thực OTP qua email (trả kèm `errors.email` để frontend điều hướng sang màn hình lấy lại OTP).
