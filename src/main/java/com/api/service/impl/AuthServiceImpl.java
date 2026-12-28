@@ -3,8 +3,9 @@ package com.api.service.impl;
 import com.api.constant.SecurityConstants;
 import com.api.dto.request.*;
 import com.api.dto.response.AuthResponse;
+import com.api.dto.response.ServiceResult;
 import com.api.entity.User;
-import com.api.exception.*;
+import com.api.exception.ErrorCode;
 import com.api.repository.UserRepository;
 import com.api.security.JwtService;
 import com.api.service.AuthService;
@@ -43,39 +44,42 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional(readOnly = true)
-    public AuthResponse login(LoginRequest req) {
-        User u = findByIdentifier(req.identifier().trim())
-                .orElseThrow(() -> new BusinessException(ErrorCode.BAD_CREDENTIALS));
-        if (!passwordEncoder.matches(req.password(), u.getPasswordHash()))
-            throw new BusinessException(ErrorCode.BAD_CREDENTIALS);
-
+    public ServiceResult<AuthResponse> login(LoginRequest req) {
+        Optional<User> opt = findByIdentifier(req.identifier().trim());
+        if (opt.isEmpty() || !passwordEncoder.matches(req.password(), opt.get().getPasswordHash())) {
+            return ServiceResult.fail(ErrorCode.BAD_CREDENTIALS);
+        }
+        User u = opt.get();
         // Chỉ kiểm tra xác thực SAU khi mật khẩu đúng; chỉ báo lỗi, không tự gửi OTP.
         if (!u.isEmailVerified()) {
-            throw new BusinessException(ErrorCode.ACCOUNT_NOT_VERIFIED);
+            return ServiceResult.fail(ErrorCode.ACCOUNT_NOT_VERIFIED);
         }
-        return buildToken(u, req.rememberMe());
+        return ServiceResult.ok(buildToken(u, req.rememberMe()));
     }
 
     @Override
     @Transactional
-    public AuthResponse verifyOtp(VerifyOtpRequest req) {
+    public ServiceResult<AuthResponse> verifyOtp(VerifyOtpRequest req) {
         String email = req.email().trim().toLowerCase();
-        User u = userRepository.findByEmail(email)
-                .orElseThrow(() -> new BusinessException(ErrorCode.OTP_INVALID));
-        if (u.isEmailVerified()) throw new BusinessException(ErrorCode.ALREADY_VERIFIED);
+        Optional<User> optUser = userRepository.findByEmail(email);
+        if (optUser.isEmpty()) return ServiceResult.fail(ErrorCode.OTP_INVALID);
 
-        OtpService.OtpData otpData = otpService.get(email)
-                .orElseThrow(() -> new BusinessException(ErrorCode.OTP_EXPIRED));
-        if (otpData.attempts() >= maxAttempts)
-            throw new BusinessException(ErrorCode.OTP_TOO_MANY_ATTEMPTS);
+        User u = optUser.get();
+        if (u.isEmailVerified()) return ServiceResult.fail(ErrorCode.ALREADY_VERIFIED);
+
+        Optional<OtpService.OtpData> optOtp = otpService.get(email);
+        if (optOtp.isEmpty()) return ServiceResult.fail(ErrorCode.OTP_EXPIRED);
+
+        OtpService.OtpData otpData = optOtp.get();
+        if (otpData.attempts() >= maxAttempts) return ServiceResult.fail(ErrorCode.OTP_TOO_MANY_ATTEMPTS);
 
         if (!passwordEncoder.matches(req.otp(), otpData.hash())) {
             otpService.incrementAttempts(email);
-            throw new BusinessException(ErrorCode.OTP_WRONG);
+            return ServiceResult.fail(ErrorCode.OTP_WRONG);
         }
         userRepository.markVerified(u.getId());
         otpService.delete(email);
-        return buildToken(u, false);
+        return ServiceResult.ok(buildToken(u, false));
     }
 
     @Override
