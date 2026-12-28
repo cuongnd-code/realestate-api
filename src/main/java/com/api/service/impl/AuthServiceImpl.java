@@ -51,7 +51,7 @@ public class AuthServiceImpl implements AuthService {
 
     private Optional<User> findUserByLoginIdentifier(String loginIdentifier) {
         return loginIdentifier.contains("@")
-                ? userRepository.findByEmail(loginIdentifier.toLowerCase())
-                : userRepository.findByPhone(loginIdentifier);
+                ? userRepository.findByEmailAndDeletedFalse(loginIdentifier.toLowerCase())
+                : userRepository.findByPhoneAndDeletedFalse(loginIdentifier);
     }
 }
