@@ -27,7 +27,6 @@ public class GlobalExceptionHandler {
         ErrorCode validationErrorCode = ErrorCode.VALIDATION_FAILED;
         return ResponseEntity.status(validationErrorCode.getStatus())
                 .body(ApiResponse.error(
-                        validationErrorCode.getStatus().value(),
                         validationErrorCode.name(),
                         messages.get(validationErrorCode.getMessageKey()),
                         fieldValidationErrors));
@@ -39,7 +38,6 @@ public class GlobalExceptionHandler {
         ErrorCode internalErrorCode = ErrorCode.INTERNAL_ERROR;
         return ResponseEntity.status(internalErrorCode.getStatus())
                 .body(ApiResponse.error(
-                        internalErrorCode.getStatus().value(),
                         internalErrorCode.name(),
                         messages.get(internalErrorCode.getMessageKey()),
                         null));

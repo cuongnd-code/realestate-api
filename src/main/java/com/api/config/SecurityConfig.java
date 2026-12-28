@@ -43,7 +43,7 @@ public class SecurityConfig {
                             httpResponse.setContentType(MediaType.APPLICATION_JSON_VALUE);
                             httpResponse.setCharacterEncoding(StandardCharsets.UTF_8.name());
                             jsonMapper.writeValue(httpResponse.getWriter(), ApiResponse.error(
-                                    unauthorizedStatus, ErrorCode.UNAUTHENTICATED.name(),
+                                    ErrorCode.UNAUTHENTICATED.name(),
                                     messages.get(ErrorCode.UNAUTHENTICATED.getMessageKey()), null));
                         })
                         .accessDeniedHandler((httpRequest, httpResponse, accessDeniedException) -> {
@@ -52,7 +52,7 @@ public class SecurityConfig {
                             httpResponse.setContentType(MediaType.APPLICATION_JSON_VALUE);
                             httpResponse.setCharacterEncoding(StandardCharsets.UTF_8.name());
                             jsonMapper.writeValue(httpResponse.getWriter(), ApiResponse.error(
-                                    forbiddenStatus, ErrorCode.FORBIDDEN.name(),
+                                    ErrorCode.FORBIDDEN.name(),
                                     messages.get(ErrorCode.FORBIDDEN.getMessageKey()), null));
                         }))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)

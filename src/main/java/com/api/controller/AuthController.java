@@ -49,7 +49,6 @@ public class AuthController {
         ErrorCode loginErrorCode = loginResult.errorCode();
         return ResponseEntity.status(loginErrorCode.getStatus())
                 .body(ApiResponse.error(
-                        loginErrorCode.getStatus().value(),
                         loginErrorCode.name(),
                         messages.get(loginErrorCode.getMessageKey()),
                         loginResult.errorDetails()));
