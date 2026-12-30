@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-/** Chỉ xử lý lỗi validate đầu vào (@Valid) và các ngoại lệ hệ thống bất thường (500). */
+/** Xử lý tập trung lỗi nghiệp vụ ({@link BusinessException}), lỗi validate (@Valid) và ngoại lệ hệ thống (500). */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
@@ -21,29 +21,27 @@ public class GlobalExceptionHandler {
 
     public GlobalExceptionHandler(Messages messages) { this.messages = messages; }
 
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<BaseResponse<Void>> handleBusinessException(BusinessException businessException) {
+        return ResponseEntity.status(businessException.getStatus())
+                .body(BaseResponse.error(messages.get(businessException.getMessageKey()), null));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ResponseEntity<BaseResponse<Void>> handleValidationException(MethodArgumentNotValidException validationException) {
         Map<String, String> fieldValidationErrors = new LinkedHashMap<>();
         validationException.getBindingResult().getFieldErrors()
                 .forEach(fieldError -> fieldValidationErrors.put(fieldError.getField(), fieldError.getDefaultMessage()));
-        ErrorCode validationErrorCode = ErrorCode.VALIDATION_FAILED;
-        return ResponseEntity.status(validationErrorCode.getStatus())
-                .body(BaseResponse.error(
-                        validationErrorCode.name(),
-                        messages.get(validationErrorCode.getMessageKey()),
-                        fieldValidationErrors));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(BaseResponse.error(messages.get("error.validation"), fieldValidationErrors));
     }
 
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ResponseEntity<BaseResponse<Void>> handleUnexpectedException(Exception unexpectedException) {
         log.error("Unhandled exception", unexpectedException);
-        ErrorCode internalErrorCode = ErrorCode.INTERNAL_ERROR;
-        return ResponseEntity.status(internalErrorCode.getStatus())
-                .body(BaseResponse.error(
-                        internalErrorCode.name(),
-                        messages.get(internalErrorCode.getMessageKey()),
-                        null));
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(BaseResponse.error(messages.get("error.internal"), null));
     }
 }

@@ -1,7 +1,6 @@
 package com.api.config;
 
 import com.api.dto.response.BaseResponse;
-import com.api.exception.ErrorCode;
 import com.api.security.JwtAuthFilter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -38,22 +37,18 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 .exceptionHandling(exceptionConfig -> exceptionConfig
                         .authenticationEntryPoint((httpRequest, httpResponse, authException) -> {
-                            int unauthorizedStatus = HttpStatus.UNAUTHORIZED.value();
-                            httpResponse.setStatus(unauthorizedStatus);
+                            httpResponse.setStatus(HttpStatus.UNAUTHORIZED.value());
                             httpResponse.setContentType(MediaType.APPLICATION_JSON_VALUE);
                             httpResponse.setCharacterEncoding(StandardCharsets.UTF_8.name());
-                            jsonMapper.writeValue(httpResponse.getWriter(), BaseResponse.error(
-                                    ErrorCode.UNAUTHENTICATED.name(),
-                                    messages.get(ErrorCode.UNAUTHENTICATED.getMessageKey()), null));
+                            jsonMapper.writeValue(httpResponse.getWriter(),
+                                    BaseResponse.error(messages.get("error.auth.unauthenticated"), null));
                         })
                         .accessDeniedHandler((httpRequest, httpResponse, accessDeniedException) -> {
-                            int forbiddenStatus = HttpStatus.FORBIDDEN.value();
-                            httpResponse.setStatus(forbiddenStatus);
+                            httpResponse.setStatus(HttpStatus.FORBIDDEN.value());
                             httpResponse.setContentType(MediaType.APPLICATION_JSON_VALUE);
                             httpResponse.setCharacterEncoding(StandardCharsets.UTF_8.name());
-                            jsonMapper.writeValue(httpResponse.getWriter(), BaseResponse.error(
-                                    ErrorCode.FORBIDDEN.name(),
-                                    messages.get(ErrorCode.FORBIDDEN.getMessageKey()), null));
+                            jsonMapper.writeValue(httpResponse.getWriter(),
+                                    BaseResponse.error(messages.get("error.auth.forbidden"), null));
                         }))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();

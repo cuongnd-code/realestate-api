@@ -11,7 +11,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/** Thực thể người dùng (chỉ đọc qua getter, không mở setter công khai). */
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
